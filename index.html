@@ -5986,12 +5986,12 @@ system_desktop
     
 
     <div class="form-wrapper claude-contact-form">
-<form name="contact" method="POST" action="https://formsubmit.co/anabellacianciarelli@gmail.com" class="claude-netlify-form">
-<input type="hidden" name="_subject" value="Potheads website: new contact form message">
-<input type="hidden" name="_next" value="https://www.potheadsceramics.com/thank-you.html">
-<input type="hidden" name="_captcha" value="false">
-<input type="hidden" name="_template" value="table">
-<p class="claude-hp" style="position:absolute;left:-9999px;"><label>Leave this field blank: <input name="_honey" tabindex="-1" autocomplete="off"></label></p>
+<form name="contact" method="POST" action="https://api.web3forms.com/submit" class="claude-netlify-form" id="claude-contact-form">
+<input type="hidden" name="access_key" value="c30af167-8450-4095-b6ea-92e4e6faa66f">
+<input type="hidden" name="subject" value="Potheads website: new contact form message">
+<input type="hidden" name="from_name" value="Potheads website">
+<input type="hidden" name="redirect" value="https://www.potheadsceramics.com/thank-you.html">
+<p class="claude-hp" style="position:absolute;left:-9999px;"><label>Leave this field blank: <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label></p>
 <div class="claude-form-row">
 <div class="claude-form-field">
 <label for="claude-fname">Name<span class="claude-req">*</span></label>
@@ -6025,6 +6025,7 @@ system_desktop
 <div class="claude-form-button-wrapper">
 <button type="submit" class="claude-form-submit">Send</button>
 </div>
+<p class="claude-form-fail" style="display:none;color:#c0392b;font-size:14px;margin-top:10px;">Sorry, the message could not be sent. Please message me on <a href="https://wa.me/31641041618" target="_blank" rel="noopener">WhatsApp</a> or call +31 6 41041618.</p>
 </form>
 </div>
     <style>
@@ -6909,13 +6910,13 @@ function claudeSetInterest(value){
     <div id="claude-modal-body-form">
       <h3 id="claude-modal-title" class="claude-modal-title">Join the club</h3>
       <p class="claude-modal-sub">Leave your email or phone and I'll reach out to set it up.</p>
-      <form name="class-interest" method="POST" action="https://formsubmit.co/anabellacianciarelli@gmail.com" id="claude-interest-form">
-        <input type="hidden" name="_subject" value="Potheads website: new class sign-up request">
-        <input type="hidden" name="_captcha" value="false">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_next" value="https://www.potheadsceramics.com/thank-you.html">
+      <form name="class-interest" method="POST" action="https://api.web3forms.com/submit" id="claude-interest-form">
+        <input type="hidden" name="access_key" value="c30af167-8450-4095-b6ea-92e4e6faa66f">
+        <input type="hidden" name="subject" value="Potheads website: new class sign-up request">
+        <input type="hidden" name="from_name" value="Potheads website">
+        <input type="hidden" name="redirect" value="https://www.potheadsceramics.com/thank-you.html">
         <input type="hidden" name="package" id="claude-modal-package" value="">
-        <p style="position:absolute;left:-9999px;"><label>Leave this field blank: <input name="_honey" tabindex="-1" autocomplete="off"></label></p>
+        <p style="position:absolute;left:-9999px;"><label>Leave this field blank: <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label></p>
         <div class="claude-form-field">
           <label for="claude-modal-email">Email</label>
           <input type="email" id="claude-modal-email" name="email">
@@ -6925,6 +6926,7 @@ function claudeSetInterest(value){
           <input type="tel" id="claude-modal-phone" name="phone">
         </div>
         <p id="claude-modal-error" style="color:#c0392b;font-size:13px;display:none;margin:0 0 10px;">Add your email or phone so I can reach you.</p>
+        <p class="claude-form-fail" style="color:#c0392b;font-size:13px;display:none;margin:0 0 10px;">Sorry, that didn't go through. Please message me on <a href="https://wa.me/31641041618" target="_blank" rel="noopener">WhatsApp</a> or call +31 6 41041618.</p>
         <div class="claude-form-button-wrapper">
           <button type="submit" class="claude-form-submit">Send</button>
         </div>
@@ -6966,6 +6968,32 @@ function claudeCloseInterestModal(){
 document.addEventListener('keydown', function(e){
   if (e.key === 'Escape') claudeCloseInterestModal();
 });
+function claudeSendForm(form, onSuccess){
+  var btn = form.querySelector('button[type=submit]');
+  var fail = form.querySelector('.claude-form-fail');
+  if (fail) fail.style.display = 'none';
+  if (btn) { btn.disabled = true; btn.dataset.label = btn.textContent; btn.textContent = 'Sending...'; }
+  var data = Object.fromEntries(new FormData(form));
+  data.botcheck = !!data.botcheck;
+  fetch('https://api.web3forms.com/submit', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+    body: JSON.stringify(data)
+  }).then(function(res){ return res.json().then(function(j){ return res.ok && j.success; }); })
+    .catch(function(){ return false; })
+    .then(function(ok){
+      if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label || 'Send'; }
+      if (ok) onSuccess();
+      else if (fail) fail.style.display = 'block';
+    });
+}
+document.addEventListener('DOMContentLoaded', function(){
+  var contact = document.getElementById('claude-contact-form');
+  if (contact) contact.addEventListener('submit', function(e){
+    e.preventDefault();
+    claudeSendForm(contact, function(){ window.location.href = 'https://www.potheadsceramics.com/thank-you.html'; });
+  });
+});
 document.addEventListener('DOMContentLoaded', function(){
   var form = document.getElementById('claude-interest-form');
   if (!form) return;
@@ -6979,19 +7007,9 @@ document.addEventListener('DOMContentLoaded', function(){
       return;
     }
     errorEl.style.display = 'none';
-    fetch('https://formsubmit.co/ajax/anabellacianciarelli@gmail.com', {
-      method: 'POST',
-      headers: {'Accept': 'application/json'},
-      body: new FormData(form)
-    }).then(function(res){
-      if (res.ok) {
-        document.getElementById('claude-modal-body-form').style.display = 'none';
-        document.getElementById('claude-modal-body-success').style.display = '';
-      } else {
-        form.submit();
-      }
-    }).catch(function(){
-      form.submit();
+    claudeSendForm(form, function(){
+      document.getElementById('claude-modal-body-form').style.display = 'none';
+      document.getElementById('claude-modal-body-success').style.display = '';
     });
   });
 });
