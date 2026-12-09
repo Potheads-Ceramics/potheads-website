@@ -3642,7 +3642,7 @@ system_desktop
           <h3 class="claude-price-tile-title">Single workshop</h3>
           <p class="claude-price-tile-price">&euro;70</p>
           <p class="claude-price-tile-desc">Want to try it out? One 4-hour class: you create, I glaze and fire your pieces for you. Ready to pick up in 3&ndash;4 weeks.</p>
-          <a href="#contact-section" class="claude-btn claude-btn-sm" onclick="claudeOpenInterestModal('Single workshop (€70)','Single workshop: €70');return false;">Join the club</a>
+          <a href="https://www.potheadsceramics.com/workshop/" class="claude-btn claude-btn-sm">Book a date</a>
         </div>
       </div>
       <div class="claude-price-tile">
@@ -7025,7 +7025,12 @@ document.addEventListener('DOMContentLoaded', function(){
   var contact = document.getElementById('claude-contact-form');
   if (contact) contact.addEventListener('submit', function(e){
     e.preventDefault();
-    claudeSendForm(contact, function(){ window.location.href = 'https://www.potheadsceramics.com/thank-you.html'; });
+    // Single workshop: send them straight to the booking page to pick a date.
+    var interest = (document.getElementById('claude-interest') || {}).value || '';
+    var next = interest.indexOf('Single workshop') === 0
+      ? 'https://www.potheadsceramics.com/workshop/'
+      : 'https://www.potheadsceramics.com/thank-you.html';
+    claudeSendForm(contact, function(){ window.location.href = next; });
   });
 });
 document.addEventListener('DOMContentLoaded', function(){
